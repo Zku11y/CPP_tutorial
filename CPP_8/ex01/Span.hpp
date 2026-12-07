@@ -18,10 +18,10 @@ public:
   Span &operator=(Span const &other);
   ~Span();
 
-  void addNumber(int n);
+  void addNumber(long n);
   void addNumbers(std::vector<int>::iterator first, std::vector<int>::iterator last);
-  int shortestSpan();
-  int longestSpan();
+  size_t shortestSpan();
+  size_t longestSpan();
 };
 
 #endif 
