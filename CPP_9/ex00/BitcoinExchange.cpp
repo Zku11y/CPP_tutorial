@@ -1,14 +1,8 @@
 #include "BitcoinExchange.hpp"
-#include <cctype>
-#include <exception>
-#include <limits>
-#include <fstream>
-#include <string>
-#include <sstream>
 
 int get_date(std::string &line, size_t& i, size_t max, int &date){
   std::string buff;
-  while(i < line.size() && isdigit(line[i]) && i < max){
+  while(i < line.size() && isdigit(static_cast<unsigned char>(line[i])) && i < max){
     buff.push_back(line[i]);
     i++;
   }
@@ -29,9 +23,8 @@ bool valid_date(const date &d)
   if (d.year < 1 || d.month < 1 || d.month > 12)
       return false;
 
-  if (d.year % 4 == 0 &&
-      (d.year % 100 != 0 || d.year % 400 == 0))
-      days[1] = 29;
+  if (d.year % 4 == 0 && (d.year % 100 != 0 || d.year % 400 == 0))
+    days[1] = 29;
 
   return d.day >= 1 && d.day <= days[d.month - 1];
 }
@@ -65,7 +58,7 @@ bool BitcoinExchange::db_parser(std::string f){
   
   std::string red;
   if (!std::getline(in_f, red) || red != "date,exchange_rate")
-    return false;
+    return (std::cerr << "Error: invalid database header.\n", false);
   while(std::getline(in_f, red)){
     
     std::stringstream in_ff(red);
@@ -81,6 +74,9 @@ bool BitcoinExchange::db_parser(std::string f){
       return (std::cerr << "db Error: invalid exchange rate.\n", false);
     db[crnt_date] = val;
   }
+
+  if(db.empty())
+    return (std::cerr << "Error: empty database.\n", false);
   return true;
 }
 
@@ -91,14 +87,15 @@ void BitcoinExchange::db_print(){
   }
 }
 
-bool BitcoinExchange::in_print(){  
+bool BitcoinExchange::in_print(std::string in_file){  
+  f_in = in_file;
   std::ifstream in_f(f_in.c_str());
   if(!in_f.is_open())
     return (std::cerr << "Error: could not open file.\n", false);
   
   std::string red;
   if (!std::getline(in_f, red) || red != "date | value")
-    return false;
+    return (std::cerr << "Error: invalid input header.\n", false);
   while(std::getline(in_f, red)){
     
     std::stringstream in_ff(red);
@@ -118,7 +115,7 @@ bool BitcoinExchange::in_print(){
       std::cerr << "Error: not a positive number.\n";
       continue;
     }
-    if(val > 1000 || val > std::numeric_limits<double>::max()){
+    if(!(val <= 1000)){
       std::cerr << "Error: too large a number.\n";
       continue;
     }
@@ -134,27 +131,25 @@ bool BitcoinExchange::in_print(){
         break;
     }
 
-    if(it == db.begin() || it == db.end()){
+    if(it == db.begin()){
       std::cerr << "Error: couldn't find exchange rate. \n";
       continue;      
     }
 
-    std::cout << lowest->first.year << "-" << lowest->first.month
-      << "-" << lowest->first.day << " => " << val << " = " << val * lowest->second << '\n';
+  std::cout << line << " => " << val << " = " << val * lowest->second << '\n';
 
   }
   return true;
 }
 
-BitcoinExchange::BitcoinExchange(std::string db_file, std::string in_file){
-  if(!db_parser(db_file)) throw std::exception();
-  f_in = in_file;
+BitcoinExchange::BitcoinExchange(){
+  if(!db_parser("./data.csv")) throw std::exception();
 }
 
-BitcoinExchange::BitcoinExchange(BitcoinExchange &other): db(other.db), f_in(other.f_in){
+BitcoinExchange::BitcoinExchange(BitcoinExchange const &other): db(other.db), f_in(other.f_in){
 }
 
-BitcoinExchange &BitcoinExchange::operator=(BitcoinExchange &other){
+BitcoinExchange &BitcoinExchange::operator=(BitcoinExchange const &other){
   if(this != &other){
     db = other.db;
     f_in = other.f_in;

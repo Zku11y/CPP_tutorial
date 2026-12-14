@@ -1,7 +1,14 @@
+#ifndef BITCOINEXCHANGE_HPP
+#define BITCOINEXCHANGE_HPP
+
 #include <iostream>
+#include <map>
+#include <cctype>
+#include <exception>
+#include <limits>
 #include <fstream>
 #include <string>
-#include <map>
+#include <sstream>
 
 typedef struct sk_date{
   int year;
@@ -33,15 +40,17 @@ class BitcoinExchange{
 private:
   std::map<date, value> db;
   std::string f_in;
+  bool db_parser(std::string f);
   
 public:
-  BitcoinExchange(std::string db_file, std::string in_file);
-  BitcoinExchange(BitcoinExchange &other);
-  BitcoinExchange &operator=(BitcoinExchange &other);
+  
+  BitcoinExchange();
+  BitcoinExchange(BitcoinExchange const &other);
+  BitcoinExchange &operator=(BitcoinExchange const &other);
   ~BitcoinExchange();  
 
-  bool db_parser(std::string f);
-  bool in_parser(std::string f);
   void db_print();
-  bool in_print();
+  bool in_print(std::string in_file);
 };
+
+#endif

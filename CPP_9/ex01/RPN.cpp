@@ -1,5 +1,4 @@
 #include "RPN.hpp"
-#include <cctype>
 
 int sk_add(double a, double b, std::stack<double> &stack){
   return (stack.push(a + b), 0);
@@ -42,8 +41,8 @@ int sk_operate(std::stack<double> &stack, char op){
   return 0;
 }
 
-int sk_rpn(std::string eq, double &res){
-
+int RPN::sk_rpn(std::string eq){
+  
   std::stack<double> stack;
   bool num_flag = false;
 
@@ -69,9 +68,34 @@ int sk_rpn(std::string eq, double &res){
 
     if(sk_operate(stack, eq[i]) == -1)
       return 1;
+
+    if(!(stack.top() <= std::numeric_limits<double>::max() &&
+         stack.top() >= -std::numeric_limits<double>::max()))
+      return 1;
   }
 
   if(stack.size() != 1) return 1;
   res = stack.top();
   return 0;
+}
+
+double RPN::get_res(){
+  return res;
+}
+
+RPN::RPN(): res(0.0){
+}
+
+RPN::RPN(RPN const &other): res(other.res){
+}
+
+RPN &RPN::operator=(RPN const &other){
+  if(this != &other){
+    res = other.res;
+  }
+
+  return *this;
+}
+
+RPN::~RPN(){
 }
