@@ -1,6 +1,6 @@
-NAME = RPN
+NAME = PmergeMe
 
-SRC = ./main.cpp RPN.cpp
+SRC = ./main.cpp PmergeMe.cpp
 
 OBJ = $(SRC:.cpp=.o)
 
@@ -11,7 +11,7 @@ all: $(NAME)
 $(NAME): $(OBJ)
 	c++ $(CFLAGS) $(OBJ) -o $(NAME)
 
-%.o: %.cpp ./RPN.hpp
+%.o: %.cpp ./PmergeMe.hpp
 	c++ $(CFLAGS) -c $< -o $@
 
 clean:
